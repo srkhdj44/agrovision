@@ -336,6 +336,13 @@ html {
     font-size: 0.88rem;
 }
 
+/* ---------- Phones ---------- */
+@media (max-width: 600px) {
+    .page-head h1 {
+        font-size: 1.8rem;
+    }
+}
+
     .page-head h1 {
         font-size: 1.8rem;
     }
