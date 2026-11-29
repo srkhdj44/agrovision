@@ -712,6 +712,116 @@ html {
 .side-crops { margin-top: 18px; }
 .side-crops .crop-list li { background: rgba(255, 255, 255, 0.12); color: var(--white); padding: 4px 12px; font-size: 0.85rem; }
 
+/* =========================================================
+   RESULT PAGE
+   ========================================================= */
+.res-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 20px; align-items: stretch; }
+
+/* ---------- Photo and heatmap ---------- */
+.res-visual { border-radius: 20px; padding: 16px; }
+.res-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.res-pair.single { grid-template-columns: 1fr; max-width: 300px; margin: 0 auto; }
+.res-pair figure { margin: 0; }
+.res-pair img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 14px; display: block; }
+.res-pair figcaption { text-align: center; font-size: 0.82rem; color: var(--on-dark-muted); margin-top: 8px; }
+.no-heat {
+    aspect-ratio: 1;
+    border-radius: 14px;
+    border: 1px dashed var(--glass-border);
+    display: grid;
+    place-items: center;
+    padding: 16px;
+    text-align: center;
+    font-size: 0.85rem;
+    color: var(--on-dark-muted);
+}
+.caption { color: var(--on-dark-muted); font-size: 0.82rem; margin: 12px 0 0; }
+
+/* ---------- Prediction card ---------- */
+.res-card { border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 18px; }
+.res-top { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.res-top h2 { font-size: 1.9rem; font-weight: 700; margin: 12px 0 4px; }
+.res-top small { color: var(--on-dark-muted); }
+
+/* Confidence ring: --p is the percentage, and @property lets it animate */
+@property --p {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 0;
+}
+.ring {
+    --c: var(--lime);
+    width: 104px;
+    height: 104px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: conic-gradient(var(--c) calc(var(--p) * 1%), rgba(255, 255, 255, 0.14) 0);
+    display: grid;
+    place-items: center;
+    transition: --p 1.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.ring span {
+    width: 82px;
+    height: 82px;
+    border-radius: 50%;
+    background: #23553a;
+    display: grid;
+    place-items: center;
+    font-family: var(--font-head);
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+.ring.amber { --c: #e9b44c; }
+
+/* Other possibilities as bars */
+.matches h3 { font-size: 0.95rem; margin: 0 0 10px; }
+.matches h3 span { font-weight: 400; color: var(--on-dark-muted); }
+.bar-row { display: grid; grid-template-columns: 1fr 44px; gap: 6px 10px; align-items: center; font-size: 0.9rem; margin-bottom: 10px; }
+.bar-row b { text-align: right; font-weight: 600; color: var(--on-dark-muted); }
+.bar { grid-column: 1 / -1; height: 6px; background: rgba(255, 255, 255, 0.12); border-radius: 999px; overflow: hidden; }
+.bar i { display: block; height: 100%; width: var(--w); background: rgba(200, 232, 111, 0.7); border-radius: 999px; transition: width 1s 0.4s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.amber-bars .bar i { background: rgba(233, 180, 76, 0.85); }
+.anim .bar i { width: 0; }
+.anim .shown .bar i { width: var(--w); }
+
+.res-note { display: flex; gap: 10px; align-items: center; font-size: 0.85rem; color: var(--on-dark-muted); border-top: 1px solid rgba(255, 255, 255, 0.14); padding-top: 14px; margin: 0; }
+.res-note svg { flex-shrink: 0; }
+
+/* ---------- White cards below ---------- */
+.info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px; }
+.light-card { background: rgba(255, 255, 255, 0.96); color: var(--text); border-radius: 20px; padding: 26px; }
+.light-card h3 { display: flex; align-items: center; gap: 12px; font-size: 1.15rem; margin: 0 0 14px; }
+.light-card p { color: var(--muted); font-size: 0.95rem; margin: 0; }
+.light-card p + p { margin-top: 10px; }
+.light-card b { color: var(--text); }
+.ic.mint { background: var(--mint); color: var(--green); }
+
+/* Numbered steps */
+.guide { list-style: none; padding: 0; margin: 0; counter-reset: guide; }
+.guide li { counter-increment: guide; display: flex; gap: 12px; padding: 10px 0; border-top: 1px solid var(--border); font-size: 0.93rem; }
+.guide li:first-child { border-top: 0; padding-top: 0; }
+.guide li::before {
+    content: counter(guide);
+    flex-shrink: 0;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--lime);
+    color: var(--forest);
+    font-weight: 700;
+    font-size: 0.8rem;
+    display: grid;
+    place-items: center;
+}
+.source { font-size: 0.85rem; color: var(--muted); margin-top: 12px !important; }
+.source a { color: var(--green); text-decoration: underline; }
+
+/* Photo tips inside a white card */
+.light-card .tip { color: var(--text); border-top-color: var(--border); }
+.light-card .tip .ic { background: var(--mint); color: var(--green); }
+
+.center { text-align: center; margin-top: 28px; }
+
 /* ---------- Floating blurred leaves ---------- */
 .fall { position: absolute; pointer-events: none; opacity: 0.85; z-index: 1; animation: fall 12s ease-in-out infinite; }
 .fall.f1 { width: 64px; left: 54%; top: 12%; filter: blur(2px); }
@@ -744,6 +854,7 @@ html {
     .stage { width: min(320px, 70%); }
     .cards { grid-template-columns: repeat(2, 1fr); }
     .up-grid { grid-template-columns: 1fr; }
+    .res-grid, .info-grid { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 600px) {
@@ -755,6 +866,8 @@ html {
     .page-title h1 { font-size: 2rem; }
     .drop { padding: 28px 16px; }
     .thumb { width: 180px; } 
+    .res-top { flex-direction: column-reverse; align-items: flex-start; }
+    .res-top h2 { font-size: 1.6rem; }
 }
 
 /* ---------- Respect "reduce motion" settings ---------- */
@@ -765,4 +878,5 @@ html {
     .lines circle { opacity: 1; }
     .anim .reveal { opacity: 1; transform: none; transition: none; }
     .bubble, .thumb.scanning .scanline { animation: none; }
+    .ring, .bar i { transition: none; }
 }

@@ -2,141 +2,142 @@
 
 {% block title %}Result{% endblock %}
 
+{% block main_class %}dark app-page{% endblock %}
+
 {% block content %}
 {% set is_healthy = info and info.status == "healthy" %}
 {% set is_pest = info and info.status == "pest" %}
 {% set pct = (confidence * 100) | round | int %}
+{% set name = info.display_name if info else class_name %}
 
-<section class="result-page">
+<img class="fall f3" src="{{ url_for('static', filename='images/leaf-tomato.webp') }}" alt="">
 
-    <!-- Banner -->
-    {% if low_confidence %}
-    <div class="result-banner uncertain">
-        <span class="result-badge">
-            <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 16h-2v-2h2zm2.1-7.8-.9.9c-.7.7-1.2 1.3-1.2 2.9h-2v-.5c0-1.1.4-2.1 1.2-2.8l1.2-1.3c.4-.3.6-.8.6-1.4a2 2 0 0 0-4 0H8a4 4 0 0 1 8 0c0 .9-.4 1.6-.9 2.1z"/></svg>
-            Uncertain
-        </span>
-        <h1>We're not sure about this image</h1>
-        <p class="result-crop">Please try again with a clearer photo of a single crop leaf.</p>
+<div class="wrap app-main" id="result-page">
+    <div class="page-title">
+        <span class="pill pill-lime">Step 2 of 2</span>
+        <h1>Your result</h1>
     </div>
-    {% else %}
-    <div class="result-banner {{ 'healthy' if is_healthy else 'disease' }}">
-        <span class="result-badge">
-            {% if is_healthy %}
-                <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-2 15-5-5 1.4-1.4 3.6 3.6 7.6-7.6L19 9z"/></svg>
-                Likely healthy
+
+    <div class="res-grid">
+        <!-- Left: photo, plus the heatmap when the result is reliable -->
+        <div class="res-visual glass">
+            {% if low_confidence %}
+                <div class="res-pair single">
+                    <figure>
+                        <img src="{{ url_for('static', filename='uploads/' + image_file) }}" alt="Your uploaded photo">
+                        <figcaption>Your photo</figcaption>
+                    </figure>
+                </div>
+                <p class="caption">No heatmap is shown, because the prediction is not reliable enough to explain.</p>
             {% else %}
-                <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M1 21h22L12 2zm12-3h-2v-2h2zm0-4h-2v-4h2z"/></svg>
-                {{ 'Likely pest' if is_pest else 'Likely disease' }}
+                <div class="res-pair">
+                    <figure>
+                        <img src="{{ url_for('static', filename='uploads/' + image_file) }}" alt="Your uploaded leaf">
+                        <figcaption>Your photo</figcaption>
+                    </figure>
+                    <figure>
+                        {% if heatmap_file %}
+                            <img src="{{ url_for('static', filename='uploads/' + heatmap_file) }}" alt="Heatmap of the areas the model focused on">
+                        {% else %}
+                            <div class="no-heat">No clear focus area for this photo</div>
+                        {% endif %}
+                        <figcaption>Model focus</figcaption>
+                    </figure>
+                </div>
+                <p class="caption">Red and yellow show roughly where the model looked. This is an approximate guide, not an outline of the disease.</p>
             {% endif %}
-        </span>
-        <h1>{{ info.display_name if info else class_name }}</h1>
-        {% if info %}<p class="result-crop">Crop: {{ info.crop }}</p>{% endif %}
-    </div>
-    {% endif %}
-
-    <!-- Photo, with the Grad-CAM heatmap when the result is reliable -->
-    <div class="result-card">
-        {% if low_confidence %}
-        <h2 class="card-label">Your Photo</h2>
-        <div class="gradcam-grid single">
-            <figure>
-                <img src="{{ url_for('static', filename='uploads/' + image_file) }}" alt="Your uploaded photo" class="gradcam-image">
-            </figure>
         </div>
+
+        <!-- Right: the prediction -->
+        <div class="res-card glass">
+            <div class="res-top">
+                <div>
+                    {% if low_confidence %}
+                        <span class="pill pill-uncertain"><svg width="13" height="13" aria-hidden="true"><use href="#i-info"/></svg> Uncertain</span>
+                        <h2>We're not sure about this photo</h2>
+                        <small>The confidence is too low, so the answer may be wrong.</small>
+                    {% elif is_healthy %}
+                        <span class="pill pill-healthy"><svg width="13" height="13" aria-hidden="true"><use href="#i-check"/></svg> Likely healthy</span>
+                        <h2>{{ name }}</h2>
+                        {% if info %}<small>Crop: {{ info.crop }}</small>{% endif %}
+                    {% else %}
+                        <span class="pill pill-danger"><svg width="13" height="13" aria-hidden="true"><use href="#i-warn"/></svg> {{ 'Likely pest' if is_pest else 'Likely disease' }}</span>
+                        <h2>{{ name }}</h2>
+                        {% if info %}<small>Crop: {{ info.crop }}</small>{% endif %}
+                    {% endif %}
+                </div>
+                <div class="ring {{ 'amber' if low_confidence }}" id="res-ring" data-value="{{ pct }}" style="--p: {{ pct }}">
+                    <span id="res-num">{{ pct }}%</span>
+                </div>
+            </div>
+
+            {% if low_confidence %}
+                <div class="matches amber-bars">
+                    <h3>Closest matches <span>(not reliable)</span></h3>
+                    <div class="bar-row"><span>{{ name }}</span><b>{{ pct }}%</b><div class="bar"><i style="--w: {{ pct }}%"></i></div></div>
+                    {% for other in others %}
+                    <div class="bar-row"><span>{{ other.name }}</span><b>{{ other.pct }}%</b><div class="bar"><i style="--w: {{ other.pct }}%"></i></div></div>
+                    {% endfor %}
+                </div>
+            {% elif others %}
+                <div class="matches">
+                    <h3>Other possibilities</h3>
+                    {% for other in others %}
+                    <div class="bar-row"><span>{{ other.name }}</span><b>{{ other.pct }}%</b><div class="bar"><i style="--w: {{ other.pct }}%"></i></div></div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% if not low_confidence %}
+            <p class="res-note"><svg width="18" height="18" aria-hidden="true"><use href="#i-info"/></svg> AI-based prediction only. Please confirm with an agricultural expert.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Below: information, or why the result is uncertain -->
+    <div class="info-grid">
+        {% if low_confidence %}
+            <div class="light-card">
+                <h3><span class="ic amber"><svg width="20" height="20" aria-hidden="true"><use href="#i-info"/></svg></span>Why am I seeing this?</h3>
+                <p>The model's confidence was too low to give a reliable result. This can happen when the photo is unclear, shows more than one leaf, has a busy background, or shows a crop the model doesn't know.</p>
+                <p>AgroVision doesn't show disease guidance for uncertain results, so you aren't given advice for the wrong disease.</p>
+            </div>
+            <div class="light-card">
+                {% include "_photo_tips.html" %}
+            </div>
         {% else %}
-        <h2 class="card-label">What the Model Looked At</h2>
-        <p class="card-sub">Red and yellow show roughly where the model looked. This is an approximate guide, not an outline of the disease.</p>
-        <div class="gradcam-grid">
-            <figure>
-                <img src="{{ url_for('static', filename='uploads/' + image_file) }}" alt="Your uploaded leaf" class="gradcam-image">
-                <figcaption>Your photo</figcaption>
-            </figure>
-            <figure>
-                {% if heatmap_file %}
-                    <img src="{{ url_for('static', filename='uploads/' + heatmap_file) }}" alt="Heatmap of the areas the model focused on" class="gradcam-image">
+            <div class="light-card">
+                <h3><span class="ic mint"><svg width="20" height="20" aria-hidden="true"><use href="#i-book"/></svg></span>{{ 'About this leaf' if is_healthy else ('About this pest' if is_pest else 'About this disease') }}</h3>
+                {% if info %}
+                    <p>{{ info.description }}</p>
+                    {% if info.symptoms %}<p><b>Symptoms:</b> {{ info.symptoms }}</p>{% endif %}
+                    {% if info.cause %}<p><b>Caused by:</b> {{ info.cause }}</p>{% endif %}
                 {% else %}
-                    <div class="gradcam-placeholder">No clear focus area for this photo</div>
+                    <p>No additional information is available for this class yet.</p>
                 {% endif %}
-                <figcaption>Model focus</figcaption>
-            </figure>
-        </div>
-        {% endif %}
-    </div>
-
-    <!-- Confidence score and other possibilities -->
-    <div class="result-card confidence-card">
-        <div class="confidence-main">
-            <h2 class="card-label">Confidence Score</h2>
-            <p class="card-sub">Based on the model's output probability</p>
-            <div class="confidence-bar">
-                <div class="confidence-fill {{ 'low' if low_confidence }}" style="width: {{ pct }}%;"></div>
             </div>
-            <div class="confidence-scale">
-                <span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span>
+            {% if info and info.guidance %}
+            <div class="light-card">
+                <h3><span class="ic mint"><svg width="20" height="20" aria-hidden="true"><use href="#i-check"/></svg></span>What to do</h3>
+                <ol class="guide">
+                    {% for step in info.guidance %}
+                    <li>{{ step }}</li>
+                    {% endfor %}
+                </ol>
+                {% if info.source %}
+                <p class="source">Source: <a href="{{ info.source }}" target="_blank" rel="noopener">{{ info.source.split('/')[2].replace('www.', '') }} ↗</a></p>
+                {% endif %}
             </div>
-        </div>
-        <span class="confidence-value {{ 'low' if low_confidence }}">{{ pct }}%</span>
-
-        {% if others %}
-        <div class="others">
-            <p class="others-title">Other possibilities</p>
-            <ul class="others-list">
-                {% for other in others %}
-                <li><span>{{ other.name }}</span><span>{{ other.pct }}%</span></li>
-                {% endfor %}
-            </ul>
-        </div>
-        {% endif %}
-    </div>
-
-    <!-- Disease information, or why the result is uncertain -->
-    <div class="result-card">
-        {% if low_confidence %}
-            <h2 class="card-title">
-                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2zm0-8h-2V7h2z"/></svg>
-                Why am I seeing this?
-            </h2>
-            <p>The model's confidence was too low to give a reliable result. This can happen when the photo is unclear, shows more than one leaf, has a busy background, or is not a crop leaf at all.</p>
-            <p class="closest-match">Closest match: <strong>{{ info.display_name if info else class_name }}</strong> ({{ pct }}%), not reliable.</p>
-            {% include "_photo_tips.html" %}
-        {% else %}
-            <h2 class="card-title">
-                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2zm0-8h-2V7h2z"/></svg>
-                {{ 'Leaf Information' if is_healthy else 'Disease Information' }}
-            </h2>
-            {% if info %}
-                <p>{{ info.description }}</p>
-                {% if info.symptoms %}<p><strong>Symptoms:</strong> {{ info.symptoms }}</p>{% endif %}
-                {% if info.cause %}<p><strong>Caused by:</strong> {{ info.cause }}</p>{% endif %}
-            {% else %}
-                <p>No additional information is available for this class yet.</p>
             {% endif %}
         {% endif %}
     </div>
 
-    <!-- Guidance: only when the result is reliable -->
-    {% if not low_confidence and info and info.guidance %}
-    <div class="result-card">
-        <h2 class="card-label">Basic Guidance</h2>
-        <ol class="guidance-list">
-            {% for step in info.guidance %}
-                <li>{{ step }}</li>
-            {% endfor %}
-        </ol>
-        {% if info.source %}
-            <p class="result-source">Source: <a href="{{ info.source }}" target="_blank" rel="noopener">{{ info.source.split('/')[2].replace('www.', '') }} ↗</a></p>
-        {% endif %}
+    <div class="center">
+        <a href="{{ url_for('upload') }}" class="btn btn-lime">{{ 'Try another photo' if low_confidence else 'Check another leaf' }}</a>
     </div>
-    {% endif %}
+</div>
+{% endblock %}
 
-    <div class="notice">
-        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2zm0-8h-2V7h2z"/></svg>
-        <p>AgroVision gives AI-based predictions only. Please confirm with an agricultural expert.</p>
-    </div>
-
-    <div class="result-actions">
-        <a href="{{ url_for('upload') }}" class="btn">Check another leaf</a>
-    </div>
-</section>
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/result.js') }}"></script>
 {% endblock %}
