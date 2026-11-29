@@ -4,136 +4,52 @@
 
 {% block main_class %}{% endblock %}
 
+{% block header_class %}overlay{% endblock %}
+
 {% block content %}
-<section class="hero">
-    <svg class="float-leaf a" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-leaf"/></svg>
-    <svg class="float-leaf b" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-leaf"/></svg>
-    <svg class="float-leaf c" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-leaf"/></svg>
+<section class="dark hero" id="home">
+    <img class="fall f1" src="{{ url_for('static', filename='images/leaf-tomato.webp') }}" alt="">
+    <img class="fall f2" src="{{ url_for('static', filename='images/leaf-tomato.webp') }}" alt="">
+    <img class="fall f3" src="{{ url_for('static', filename='images/leaf-tomato.webp') }}" alt="">
 
-    <div class="wrap hero-inner">
-        <div class="hero-copy">
-            <span class="pill pill-lime rise d1"><svg width="14" height="14" aria-hidden="true"><use href="#i-leaf"/></svg> AI crop disease detection</span>
-            <h1 class="rise d2">Spot leaf disease <span>from one photo.</span></h1>
-            <p class="lead rise d3">Upload a photo of a crop leaf. AgroVision predicts the likely disease, shows where the model looked, and suggests what to do next.</p>
-            <div class="hero-actions rise d4">
-                <a href="{{ url_for('upload') }}" class="btn btn-lime"><svg width="18" height="18" aria-hidden="true"><use href="#i-upload"/></svg> Upload a leaf photo</a>
-                <a href="{{ url_for('how_it_works') }}" class="btn btn-ghost">How it works</a>
-            </div>
-        </div>
-
-        <div class="demo-card" aria-label="Example result">
-            <div class="demo-img" id="demo-img">
-                <img src="{{ url_for('static', filename='images/demo-heatmap.jpg') }}" alt="Heatmap over a tomato leaf with early blight">
-                <span class="scanline" aria-hidden="true"></span>
-                <span class="demo-tag" id="demo-tag">Model focus</span>
-            </div>
-            <div class="demo-body">
-                <div>
-                    <small>Example result</small>
-                    <h3>Tomato Early Blight</h3>
-                </div>
-                <div class="ring" id="demo-ring" style="--p: 94"><span id="demo-num">94%</span></div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<section class="stats">
     <div class="wrap">
-        <div class="stats-grid rise d5">
-            <div class="stat"><strong>{{ supported_crops | length }}</strong><span>crops supported</span></div>
-            <div class="stat"><strong>38</strong><span>leaf conditions</span></div>
-            <div class="stat"><strong>98.4%</strong><span>accuracy on lab test photos</span></div>
-            <div class="stat"><strong>Grad-CAM</strong><span>heatmap on every result</span></div>
-        </div>
-    </div>
-</section>
-
-<section class="section">
-    <div class="wrap">
-        <div class="section-head reveal">
-            <p class="eyebrow">What you get</p>
-            <h2>More than a disease name</h2>
-            <p>Every result explains itself, so you can decide how much to trust it.</p>
-        </div>
-        <div class="features">
-            <div class="feature reveal">
-                <div class="icon-bubble"><svg width="24" height="24" aria-hidden="true"><use href="#i-bolt"/></svg></div>
-                <h3>Quick results</h3>
-                <p>Get a prediction a few seconds after you upload.</p>
-            </div>
-            <div class="feature reveal">
-                <div class="icon-bubble"><svg width="24" height="24" aria-hidden="true"><use href="#i-shield"/></svg></div>
-                <h3>Confidence score</h3>
-                <p>See how sure the model is, plus other possible diseases.</p>
-            </div>
-            <div class="feature reveal">
-                <div class="icon-bubble"><svg width="24" height="24" aria-hidden="true"><use href="#i-eye"/></svg></div>
-                <h3>Heatmap explanation</h3>
-                <p>See which part of the leaf the model focused on.</p>
-            </div>
-        </div>
-    </div>
-</section>
-
-<section class="section section-cream">
-    <div class="wrap showcase-grid">
-        <div class="section-head reveal">
-            <p class="eyebrow">See what the model sees</p>
-            <h2>Every result comes with a heatmap</h2>
-            <p>Grad-CAM highlights the parts of the leaf that influenced the prediction most, so you can check whether the model looked at the disease or at something else.</p>
-        </div>
-        <div class="showcase reveal">
-            <figure>
-                <img src="{{ url_for('static', filename='images/showcase-photo.jpg') }}" alt="Grape leaf with brown patches">
-                <figcaption>Your photo</figcaption>
-            </figure>
-            <figure>
-                <img src="{{ url_for('static', filename='images/showcase-heatmap.jpg') }}" alt="Heatmap with red areas over the brown patches">
-                <figcaption>Model focus</figcaption>
-            </figure>
-        </div>
-    </div>
-</section>
-
-<section class="section">
-    <div class="wrap">
-        <div class="section-head reveal">
-            <p class="eyebrow">How it works</p>
-            <h2>Four steps, from photo to result</h2>
-        </div>
-        <ol class="home-steps">
-            <li class="reveal"><h3>Upload a leaf photo</h3><p>One leaf, close up, on a plain background.</p></li>
-            <li class="reveal"><h3>The photo is prepared</h3><p>Resized to the size the model expects.</p></li>
-            <li class="reveal"><h3>The model analyses it</h3><p>Compared against 38 leaf conditions it has learned.</p></li>
-            <li class="reveal"><h3>You see the result</h3><p>Likely disease, confidence, heatmap and guidance.</p></li>
-        </ol>
-    </div>
-</section>
-
-<section class="section section-cream">
-    <div class="wrap">
-        <div class="section-head reveal">
-            <p class="eyebrow">Supported crops</p>
-            <h2>{{ supported_crops | length }} crops, 38 leaf conditions</h2>
-        </div>
-        <ul class="crop-list big" id="home-crops">
-            {% for crop in supported_crops %}
-            <li>{{ crop }}</li>
-            {% endfor %}
-        </ul>
-
-        <div class="cta reveal">
+        <div class="hero-grid">
             <div>
-                <h2>Have a leaf with spots?</h2>
-                <p>Check it now. It takes a few seconds.</p>
+                <span class="pill pill-glass glass rise"><b>FYP 2026</b> AI crop disease detection</span>
+                <h1 class="rise r2">Spot leaf disease <em>from one photo.</em></h1>
+                <p class="lead rise r3">Upload a photo of a crop leaf. AgroVision names the likely disease, shows where the model looked, and suggests what to do next.</p>
+                <div class="actions rise r4">
+                    <a href="{{ url_for('upload') }}" class="btn btn-lime"><svg width="18" height="18" aria-hidden="true"><use href="#i-upload"/></svg> Upload a leaf photo</a>
+                    <a href="#how" class="btn btn-glass glass">How it works</a>
+                </div>
+                <div class="trust rise r5">
+                    <div><strong>{{ supported_crops | length }}</strong>crops</div>
+                    <div><strong>38</strong>leaf conditions</div>
+                    <div><strong>98.4%</strong>on lab test photos</div>
+                </div>
             </div>
-            <a href="{{ url_for('upload') }}" class="btn btn-lime">Upload a leaf photo</a>
+
+            <div class="stage" id="stage">
+                <img class="leaf" src="{{ url_for('static', filename='images/leaf-tomato.webp') }}" alt="Tomato leaf with early blight">
+                <img class="leaf heat" src="{{ url_for('static', filename='images/leaf-tomato-heat.webp') }}" alt="">
+                <svg class="lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                    <line x1="41" y1="55" x2="1" y2="53" style="animation-delay:.3s"/><circle cx="41" cy="55" r="1.2" style="animation-delay:.3s"/>
+                    <line x1="62" y1="34" x2="74" y2="4" style="animation-delay:.7s"/><circle cx="62" cy="34" r="1.2" style="animation-delay:.7s"/>
+                    <line x1="72" y1="44" x2="92" y2="58" style="animation-delay:1.1s"/><circle cx="72" cy="44" r="1.2" style="animation-delay:1.1s"/>
+                    <line x1="34" y1="76" x2="2" y2="92" style="animation-delay:1.5s"/><circle cx="34" cy="76" r="1.2" style="animation-delay:1.5s"/>
+                </svg>
+                <div class="ann glass a1" style="animation-delay:.5s"><span class="ic white"><svg width="16" height="16"><use href="#i-leaf"/></svg></span><div><small>Crop</small><span>Tomato</span></div></div>
+                <div class="ann glass a2" style="animation-delay:.9s"><span class="ic red"><svg width="16" height="16"><use href="#i-warn"/></svg></span><div><small>Likely disease</small><span>Early Blight</span></div></div>
+                <div class="ann glass a3" style="animation-delay:1.3s"><i class="mini-ring"></i><div><small>Confidence</small><span>94%</span></div></div>
+                <div class="ann glass a4" style="animation-delay:1.7s"><span class="ic lime"><svg width="16" height="16"><use href="#i-focus"/></svg></span><div><small>Heatmap</small><span>Lesions in focus</span></div></div>
+            </div>
         </div>
 
-        <div class="notice">
-            <svg width="20" height="20" aria-hidden="true"><use href="#i-info"/></svg>
-            AgroVision gives AI-based predictions only. Please confirm with an agricultural expert.
+        <div class="cards">
+            <div class="card glass rise r4"><span class="ic"><svg width="20" height="20"><use href="#i-bolt"/></svg></span><h3>Quick results</h3><p>A prediction a few seconds after you upload.</p></div>
+            <div class="card glass rise r4"><span class="ic"><svg width="20" height="20"><use href="#i-shield"/></svg></span><h3>Confidence score</h3><p>How sure the model is, plus other possibilities.</p></div>
+            <div class="card light rise r5"><span class="ic dark"><svg width="20" height="20"><use href="#i-eye"/></svg></span><h3>Heatmap</h3><p>See which part of the leaf the model focused on.</p></div>
+            <div class="card light rise r5"><span class="ic dark"><svg width="20" height="20"><use href="#i-book"/></svg></span><h3>Guidance</h3><p>Disease information and next steps from trusted sources.</p></div>
         </div>
     </div>
 </section>
