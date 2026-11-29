@@ -4,7 +4,7 @@ import random
 import uuid
 import numpy as np
 
-from flask import Flask, render_template, request
+from flask import Flask, render_template, request, redirect, url_for
 from PIL import Image, ImageOps
 
 app = Flask(__name__)
@@ -58,11 +58,11 @@ def home():
 
 @app.route("/about")
 def about():
-    return render_template("about.html")
+    return redirect(url_for("home") + "#about")
 
 @app.route("/how-it-works")
 def how_it_works():
-    return render_template("how_it_works.html")
+    return redirect(url_for("home") + "#how")
 
 @app.route("/upload", methods=["GET", "POST"])
 def upload():

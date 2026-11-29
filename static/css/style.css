@@ -330,10 +330,16 @@ html {
 
 /* ---------- Footer ---------- */
 .footer {
-    background: var(--cream);
-    border-top: 0;
-    color: var(--muted);
+    background: var(--forest-deep);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    color: var(--on-dark-muted);
     font-size: 0.88rem;
+    text-align: center;
+    padding: 24px;
+}
+
+.footer p {
+    margin: 0;
 }
 
 /* ---------- Phones ---------- */
@@ -342,10 +348,6 @@ html {
         font-size: 1.8rem;
     }
 }
-
-    .page-head h1 {
-        font-size: 1.8rem;
-    }
 
 /* =========================================================
    HOME PAGE (glass design)
@@ -530,6 +532,94 @@ html {
 .card p { font-size: 0.85rem; color: rgba(255, 255, 255, 0.75); margin: 0; }
 .card.light p { color: #3e5a47; }
 
+/* ---------- Sections ---------- */
+.section { padding: 84px 0; }
+.section-cream { background: var(--cream); }
+
+.section-head { max-width: 600px; margin-bottom: 40px; }
+.section-head h2 { font-size: 2.4rem; font-weight: 700; margin: 0 0 12px; }
+.section-head p { color: var(--muted); margin: 0; }
+.dark .section-head p { color: var(--on-dark-muted); }
+
+.eyebrow { color: var(--green); font-weight: 600; font-size: 0.85rem; margin: 0 0 8px; }
+.dark .eyebrow { color: var(--lime); }
+
+/* ---------- How it works: steps on a dashed line ---------- */
+.steps {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    counter-reset: step;
+    position: relative;
+}
+.steps::before {
+    content: "";
+    position: absolute;
+    left: 6%;
+    right: 6%;
+    top: 27px;
+    border-top: 2px dashed #b9d3bf;
+}
+.steps li { counter-increment: step; position: relative; }
+.steps li::before {
+    content: counter(step);
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--forest);
+    color: var(--lime);
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 1.3rem;
+    margin-bottom: 18px;
+    box-shadow: 0 0 0 8px var(--cream);
+    position: relative;
+}
+.steps h3 { font-size: 1.1rem; margin: 0 0 6px; }
+.steps p { color: var(--muted); font-size: 0.92rem; margin: 0; }
+
+/* ---------- Heatmap showcase ---------- */
+.show-grid { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 48px; align-items: center; position: relative; z-index: 2; }
+.show-grid .section-head { margin: 0; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 14px; border-radius: 20px; }
+.pair figure { margin: 0; }
+.pair img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 14px; display: block; }
+.pair figcaption { text-align: center; font-size: 0.85rem; color: var(--on-dark-muted); margin-top: 8px; }
+.checks { list-style: none; padding: 0; margin: 24px 0 0; display: grid; gap: 10px; }
+.checks li { display: flex; gap: 10px; align-items: flex-start; color: var(--on-dark-muted); font-size: 0.95rem; }
+.checks li::before { content: ""; flex-shrink: 0; width: 10px; height: 10px; margin-top: 7px; border-radius: 50%; background: var(--lime); }
+
+/* ---------- Crops ---------- */
+.crop-list.big li { padding: 8px 16px; font-size: 1rem; }
+
+/* ---------- About ---------- */
+.about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.about-grid .panel { padding: 28px; }
+.panel h3 { font-size: 1.2rem; margin: 0 0 10px; }
+.panel .muted { color: var(--muted); margin: 0; }
+.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
+.fact { background: var(--cream); border-radius: var(--radius-sm); padding: 14px; }
+.fact small { display: block; color: var(--muted); font-size: 0.78rem; }
+.fact strong { font-family: var(--font-head); font-size: 1.3rem; font-weight: 700; color: var(--forest); }
+.limit { display: flex; align-items: flex-start; gap: 12px; padding: 14px 0; border-top: 1px solid var(--border); font-size: 0.93rem; color: var(--muted); }
+.limit:first-of-type { border-top: 0; padding-top: 4px; }
+.ic.amber { background: var(--amber-bg); color: var(--amber-text); }
+
+/* ---------- Call to action ---------- */
+.cta-section .wrap { padding-top: 56px; padding-bottom: 56px; position: relative; z-index: 2; }
+.cta-band { border-radius: 28px; padding: 44px; display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+.cta-band h2 { font-size: 2rem; margin: 0; }
+.cta-band p { color: var(--on-dark-muted); margin: 6px 0 0; }
+
+/* ---------- Fade up on scroll (only when home.js runs) ---------- */
+.anim .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.7s, transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.anim .reveal.in { opacity: 1; transform: none; }
+
 /* ---------- Floating blurred leaves ---------- */
 .fall { position: absolute; pointer-events: none; opacity: 0.85; z-index: 1; animation: fall 12s ease-in-out infinite; }
 .fall.f1 { width: 64px; left: 54%; top: 12%; filter: blur(2px); }
@@ -553,22 +643,20 @@ html {
 /* ---------- Home on tablets and phones ---------- */
 @media (max-width: 980px) {
     .hero-grid { grid-template-columns: 1fr; }
+    .show-grid, .about-grid { grid-template-columns: 1fr; }
+    .steps { grid-template-columns: repeat(2, 1fr); row-gap: 32px; }
+    .steps::before { display: none; } 
     .hero h1 { font-size: 3rem; }
     .stage { width: min(320px, 70%); }
     .cards { grid-template-columns: repeat(2, 1fr); }
 }
 
 @media (max-width: 600px) {
-    .hero h1 { font-size: 2.4rem; }
-    .stage { width: 56%; margin-left: 30%; }
-    .ann { padding: 6px 10px 6px 6px; }
-    .ann span { font-size: 0.78rem; }
-    .ann small { display: none; }
-    .a1 { left: -62%; }
-    .a3 { left: 78%; }
-    .a4 { left: -52%; }
-    .stage .lines line:first-of-type { display: none; }
-    .cards { grid-template-columns: 1fr; }
+    /* keep the lines you already have, then add: */
+    .steps, .facts { grid-template-columns: 1fr; }                           /* new */
+    .section { padding: 56px 0; }                                            /* new */
+    .section-head h2 { font-size: 1.9rem; }                                  /* new */
+    .cta-band { padding: 28px; } 
 }
 
 /* ---------- Respect "reduce motion" settings ---------- */
@@ -577,4 +665,5 @@ html {
     .ann { opacity: 1; transform: none; }
     .lines line { stroke-dashoffset: 0; }
     .lines circle { opacity: 1; }
+    .anim .reveal { opacity: 1; transform: none; transition: none; }
 }
