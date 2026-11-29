@@ -2,47 +2,63 @@
 
 {% block title %}Upload{% endblock %}
 
+{% block main_class %}dark app-page{% endblock %}
+
 {% block content %}
-<section class="upload-page">
-    <h1>Upload a leaf photo</h1>
-    <p class="subtitle">One leaf, close up, on a plain background works best.</p>
+<img class="fall f3" src="{{ url_for('static', filename='images/leaf-tomato.webp') }}" alt="">
 
-    <form method="post" enctype="multipart/form-data" id="upload-form">
-        <input type="file" id="file-input" name="leaf_image" accept=".jpg,.jpeg,.png,image/jpeg,image/png" class="visually-hidden">
+<div class="wrap app-main">
+    <div class="page-title">
+        <span class="pill pill-lime">Step 1 of 2</span>
+        <h1>Upload a leaf photo</h1>
+        <p>One leaf, close up, on a plain background works best.</p>
+    </div>
 
-        <label for="file-input" class="drop-zone" id="drop-zone">
-            <span class="drop-state" id="drop-empty">
-                <svg viewBox="0 0 24 24" width="48" height="48" aria-hidden="true">
-                    <path fill="currentColor" d="M19.4 10A7 7 0 0 0 6.1 8.1 5.5 5.5 0 0 0 6.5 19H11v-4H8l4-4 4 4h-3v4h5.5a4.5 4.5 0 0 0 .9-9z"/>
-                </svg>
-                <span class="drop-text">Drag &amp; drop a photo here</span>
-                <span class="drop-or">or</span>
-                <span class="btn btn-secondary">Choose Image</span>
-            </span>
+    <div class="up-grid">
+        <form method="post" enctype="multipart/form-data" id="upload-form" class="up-panel glass">
+            <input type="file" id="file-input" name="leaf_image" accept=".jpg,.jpeg,.png,image/jpeg,image/png" class="visually-hidden">
 
-            <span class="drop-state" id="drop-selected" hidden>
-                <img id="preview" class="preview" alt="Preview of the selected leaf photo">
-                <span id="file-name" class="file-name"></span>
-                <span class="change-link">Change photo</span>
-            </span>
-        </label>
+            <label for="file-input" class="drop" id="drop-zone">
+                <span class="drop-state" id="drop-empty">
+                    <span class="bubble"><svg width="32" height="32" aria-hidden="true"><use href="#i-upload"/></svg></span>
+                    <strong>Drag and drop a photo here</strong>
+                    <small>or <span class="link">choose a photo</span> &middot; you can also take one with your phone camera</small>
+                </span>
 
-        <p class="upload-hint">Supported formats: JPG, JPEG, PNG &middot; Max file size: 5MB</p>
+                <span class="drop-state" id="drop-selected" hidden>
+                    <span class="thumb" id="thumb">
+                        <img id="preview" alt="Preview of the selected leaf photo">
+                        <span class="scanline" aria-hidden="true"></span>
+                    </span>
+                    <small id="file-name"></small>
+                    <span class="link">Change photo</span>
+                </span>
+            </label>
 
-        <div class="upload-crops">
-            <span class="crops-label">Supported crops</span>
-            <ul class="crop-list">
-                {% for crop in supported_crops %}
-                <li>{{ crop }}</li>
-                {% endfor %}
-            </ul>
-        </div>
+            <p id="error-message" class="error-message" role="alert">{{ error or "" }}</p>
 
-        {% include "_photo_tips.html" %}
-        <p id="error-message" class="error-message" role="alert">{{ error or "" }}</p>
-        <button type="submit" class="btn" id="predict-btn" disabled>Check this leaf</button>
-    </form>
-</section>
+            <div class="up-foot">
+                <small>JPG, JPEG or PNG &middot; up to 5MB</small>
+                <button type="submit" class="btn btn-lime" id="predict-btn" disabled>Check this leaf</button>
+            </div>
+
+            <p class="privacy"><svg width="16" height="16" aria-hidden="true"><use href="#i-lock"/></svg> Your photo is only used for this prediction. It is not shared or used to train the model.</p>
+        </form>
+
+        <aside class="up-panel glass">
+            {% include "_photo_tips.html" %}
+
+            <div class="side-crops">
+                <h3>Supported crops</h3>
+                <ul class="crop-list">
+                    {% for crop in supported_crops %}
+                    <li>{{ crop }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </aside>
+    </div>
+</div>
 {% endblock %}
 
 {% block scripts %}

@@ -8,6 +8,7 @@ const fileName = document.getElementById("file-name");
 const errorMessage = document.getElementById("error-message");
 const predictBtn = document.getElementById("predict-btn");
 const uploadForm = document.getElementById("upload-form");
+const thumb = document.getElementById("thumb");
 
 // ------ 2. Rules for a valid file ------//
 const ALLOWED_TYPES = ["image/jpeg", "image/png"];
@@ -83,11 +84,13 @@ dropZone.addEventListener("drop", function (event) {
 uploadForm.addEventListener("submit", function () {
     predictBtn.disabled = true;
     predictBtn.textContent = "Analysing…";
+    thumb.classList.add("scanning");          // new: scan line while the model runs
 });
 
 // If the user comes back with the Back button, reset the page
 window.addEventListener("pageshow", function (event) {
     predictBtn.textContent = BUTTON_TEXT;
+    thumb.classList.remove("scanning");       // new
     if (event.persisted) {
         handleFile(fileInput.files[0]);
     }

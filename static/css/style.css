@@ -51,6 +51,11 @@ body {
     color: var(--text);
 }
 
+/* Anything with the hidden attribute stays hidden, even if a class sets display */
+[hidden] {
+    display: none !important;
+}
+
 h1, h2, h3 {
     line-height: 1.2;
     letter-spacing: -0.02em;
@@ -620,6 +625,93 @@ html {
 .anim .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.7s, transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .anim .reveal.in { opacity: 1; transform: none; }
 
+/* =========================================================
+   UPLOAD PAGE
+   ========================================================= */
+.app-page { min-height: calc(100vh - var(--header-h)); }
+.app-main { position: relative; z-index: 2; padding-top: 40px; padding-bottom: 64px; }
+
+.page-title { margin-bottom: 28px; }
+.page-title h1 { font-size: 2.6rem; font-weight: 800; margin: 12px 0 6px; }
+.page-title p { color: var(--on-dark-muted); margin: 0; }
+
+.up-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 20px; align-items: start; }
+.up-panel { border-radius: 20px; padding: 22px; }
+
+/* Hide the real file input but keep it usable with the keyboard */
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* ---------- Drop area ---------- */
+.drop {
+    display: block;
+    border: 2px dashed rgba(200, 232, 111, 0.55);
+    border-radius: 16px;
+    padding: 40px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: background-color 0.2s, border-color 0.2s;
+}
+.drop:hover,
+.drop.dragover { background: rgba(255, 255, 255, 0.06); border-color: var(--lime); }
+.visually-hidden:focus-visible + .drop { outline: 2px solid var(--lime); outline-offset: 3px; }
+
+.drop-state { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.drop strong { font-family: var(--font-head); font-size: 1.25rem; font-weight: 700; }
+.drop small { color: var(--on-dark-muted); }
+.drop .link { color: var(--lime); font-weight: 600; text-decoration: underline; }
+
+.bubble {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: var(--lime);
+    color: var(--forest);
+    display: grid;
+    place-items: center;
+    animation: bob 2.4s ease-in-out infinite;
+}
+
+/* Selected photo, with a scan line while the model runs */
+.thumb { position: relative; width: 220px; aspect-ratio: 1; border-radius: 16px; overflow: hidden; }
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.scanline {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 3px;
+    background: var(--lime);
+    box-shadow: 0 0 14px 4px rgba(200, 232, 111, 0.7);
+    opacity: 0;
+}
+.thumb.scanning .scanline { opacity: 1; animation: scan 1.2s ease-in-out infinite; }
+
+/* ---------- Under the drop area ---------- */
+.up-panel .error-message { color: #ffb4a2; font-weight: 600; font-size: 0.92rem; margin: 14px 0 0; }
+.up-panel .error-message:empty { display: none; }
+
+.up-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; flex-wrap: wrap; }
+.up-foot small { color: var(--on-dark-muted); font-size: 0.85rem; }
+
+.privacy { display: flex; align-items: center; gap: 8px; color: var(--on-dark-muted); font-size: 0.82rem; margin: 14px 0 0; }
+.privacy svg { flex-shrink: 0; }
+
+/* ---------- Tips and crops panel ---------- */
+.tips h3,
+.side-crops h3 { font-size: 1.05rem; margin: 0 0 12px; }
+.tip { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid rgba(255, 255, 255, 0.14); font-size: 0.92rem; color: rgba(255, 255, 255, 0.88); }
+.tip:first-of-type { border-top: 0; padding-top: 0; }
+.tip .ic { width: 34px; height: 34px; border-radius: 10px; }
+.side-crops { margin-top: 18px; }
+.side-crops .crop-list li { background: rgba(255, 255, 255, 0.12); color: var(--white); padding: 4px 12px; font-size: 0.85rem; }
+
 /* ---------- Floating blurred leaves ---------- */
 .fall { position: absolute; pointer-events: none; opacity: 0.85; z-index: 1; animation: fall 12s ease-in-out infinite; }
 .fall.f1 { width: 64px; left: 54%; top: 12%; filter: blur(2px); }
@@ -639,6 +731,8 @@ html {
 @keyframes show  { to { opacity: 1; } }
 @keyframes popin { to { opacity: 1; transform: none; } }
 @keyframes fall  { 0%, 100% { transform: translate(0, 0) rotate(0deg); } 50% { transform: translate(-14px, 22px) rotate(25deg); } }
+@keyframes bob  { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes scan { 0% { top: 0; } 50% { top: calc(100% - 3px); } 100% { top: 0; } }
 
 /* ---------- Home on tablets and phones ---------- */
 @media (max-width: 980px) {
@@ -649,6 +743,7 @@ html {
     .hero h1 { font-size: 3rem; }
     .stage { width: min(320px, 70%); }
     .cards { grid-template-columns: repeat(2, 1fr); }
+    .up-grid { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 600px) {
@@ -656,7 +751,10 @@ html {
     .steps, .facts { grid-template-columns: 1fr; }                           /* new */
     .section { padding: 56px 0; }                                            /* new */
     .section-head h2 { font-size: 1.9rem; }                                  /* new */
-    .cta-band { padding: 28px; } 
+    .cta-band { padding: 28px; }
+    .page-title h1 { font-size: 2rem; }
+    .drop { padding: 28px 16px; }
+    .thumb { width: 180px; } 
 }
 
 /* ---------- Respect "reduce motion" settings ---------- */
@@ -666,4 +764,5 @@ html {
     .lines line { stroke-dashoffset: 0; }
     .lines circle { opacity: 1; }
     .anim .reveal { opacity: 1; transform: none; transition: none; }
+    .bubble, .thumb.scanning .scanline { animation: none; }
 }

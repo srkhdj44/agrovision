@@ -20,7 +20,7 @@ CONFIDENCE_THRESHOLD = 0.60
 MIN_PLANT_RATIO = 0.15
 
 # True = use Afiqah's model. False= use the random Placeholder (no tensorflow needed)
-USE_REAL_MODEL = False
+USE_REAL_MODEL = True
 
 if USE_REAL_MODEL:
     from predictor import predict
