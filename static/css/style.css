@@ -21,13 +21,6 @@
     --danger-bg: #fde8e4;
     --danger-text: #a33a22;
 
-    /* Older names, still used by pages not yet redesigned */
-    --bg: #ffffff;
-    --green-light: #eaf4ec;
-    --amber: #8a6a1d;
-    --amber-light: #c99a2e;
-    --red: #b3261e;
-
     /* Shape */
     --radius: 16px;
     --radius-sm: 10px;
@@ -45,10 +38,27 @@
 }
 
 /* ---------- Base ---------- */
+* { box-sizing: border-box; }
+
 body {
+    margin: 0;
     font-family: var(--font-body);
     background: var(--white);
     color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* main fills the space, so the footer always sits at the bottom */
+main { flex: 1; }
+
+/* A clear outline for keyboard users */
+a:focus-visible,
+button:focus-visible {
+    outline: 2px solid var(--lime);
+    outline-offset: 2px;
 }
 
 /* Anything with the hidden attribute stays hidden, even if a class sets display */
@@ -225,16 +235,6 @@ html {
     background: #d6f08a;
 }
 
-.btn-ghost {
-    background: transparent;
-    color: var(--white);
-    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.5);
-}
-
-.btn-ghost:hover {
-    background: rgba(255, 255, 255, 0.08);
-}
-
 /* ---------- Pills (small labels) ---------- */
 .pill {
     display: inline-flex;
@@ -251,50 +251,12 @@ html {
 .pill-healthy   { background: var(--mint); color: var(--green-dark); }
 .pill-uncertain { background: var(--amber-bg); color: var(--amber-text); }
 
-/* ---------- Green page header (Upload, Result, About, How It Works) ---------- */
-.page-head {
-    background: var(--forest);
-    color: var(--white);
-    padding: 40px 0 88px;
-}
-
-.page-head h1 {
-    font-size: 2.2rem;
-    font-weight: 700;
-    color: var(--white);
-    margin: 12px 0 8px;
-}
-
-.page-head p {
-    color: rgba(255, 255, 255, 0.75);
-    margin: 0;
-}
-
-/* Content that overlaps the bottom of the green header */
-.lift {
-    margin-top: -56px;
-    position: relative;
-    z-index: 1;
-    padding-bottom: 56px;
-}
-
 /* ---------- Panels and icons ---------- */
 .panel {
     background: var(--white);
     border-radius: var(--radius);
     box-shadow: var(--shadow);
     padding: 24px;
-}
-
-.icon-bubble {
-    width: 48px;
-    height: 48px;
-    border-radius: 14px;
-    background: var(--mint);
-    color: var(--green);
-    display: grid;
-    place-items: center;
-    flex-shrink: 0;
 }
 
 /* ---------- Crop tags ---------- */
@@ -316,23 +278,6 @@ html {
     font-size: 0.9rem;
 }
 
-/* ---------- Disclaimer ---------- */
-.notice {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    background: var(--amber-bg);
-    color: var(--amber-text);
-    border: 0;
-    border-radius: var(--radius-sm);
-    padding: 14px 18px;
-    font-size: 0.92rem;
-}
-
-.notice svg {
-    flex-shrink: 0;
-}
-
 /* ---------- Footer ---------- */
 .footer {
     background: var(--forest-deep);
@@ -345,13 +290,6 @@ html {
 
 .footer p {
     margin: 0;
-}
-
-/* ---------- Phones ---------- */
-@media (max-width: 600px) {
-    .page-head h1 {
-        font-size: 1.8rem;
-    }
 }
 
 /* =========================================================
