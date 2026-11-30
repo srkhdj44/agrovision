@@ -796,14 +796,30 @@ html {
 }
 
 @media (max-width: 600px) {
-    /* keep the lines you already have, then add: */
-    .steps, .facts { grid-template-columns: 1fr; }                           /* new */
-    .section { padding: 56px 0; }                                            /* new */
-    .section-head h2 { font-size: 1.9rem; }                                  /* new */
+    /* Home: hero and leaf labels */
+    .hero h1 { font-size: 2.4rem; }
+    .stage { width: 56%; margin-left: 30%; }
+    .ann { padding: 6px 10px 6px 6px; }
+    .ann span { font-size: 0.78rem; }
+    .ann small { display: none; }
+    .a1 { left: -62%; }
+    .a3 { left: 78%; }
+    .a4 { left: -52%; }
+    .stage .lines line:first-of-type { display: none; }
+    .cards { grid-template-columns: 1fr; }
+
+    /* Home: sections */
+    .steps, .facts { grid-template-columns: 1fr; }
+    .section { padding: 56px 0; }
+    .section-head h2 { font-size: 1.9rem; }
     .cta-band { padding: 28px; }
+
+    /* Upload */
     .page-title h1 { font-size: 2rem; }
     .drop { padding: 28px 16px; }
-    .thumb { width: 180px; } 
+    .thumb { width: 180px; }
+
+    /* Result */
     .res-top { flex-direction: column-reverse; align-items: flex-start; }
     .res-top h2 { font-size: 1.6rem; }
 }
