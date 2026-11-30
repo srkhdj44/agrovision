@@ -56,6 +56,10 @@ def plant_pixel_ratio(image):
 def home():
     return render_template("index.html")
 
+@app.route("/health")
+def health():
+    return {"status": "ok"}, 200
+
 @app.route("/about")
 def about():
     return redirect(url_for("home") + "#about")
