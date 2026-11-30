@@ -1,4 +1,6 @@
 # Agrovision
+
+![CI](https://github.com/srkhdj44/agrovision/actions/workflows/ci.yml/badge.svg)
 Web app that detects crop leaf diseases from a photo using deep learning model , with Grad-CAM explanations and guidance. Final year project 2, KICT, IIUM.
 
 ## Team
@@ -18,5 +20,3 @@ Web app that detects crop leaf diseases from a photo using deep learning model ,
    
 ## Tech stack
 Python, Flask, Jinja2, HTML, CSS, JavaScript, TensorFlow, Keras (EfficientNetB0)
-
-![CI](https://github.com/srkhdj44/agrovision/actions/workflows/ci.yml/badge.svg)
