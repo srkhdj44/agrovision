@@ -23,7 +23,7 @@ def predict(image_path, top=3):
 
     probs = result["probabilities"]
     best = np.argsort(probs)[::-1][:top]
-    predictions = [(explainer.class_names[i], round(float(probs[i]), 2)) for i in best]
+    predictions = [(explainer.class_names[i], float(probs[i])) for i in best]
 
     overlay = None
     if result["has_positive_activation"]:

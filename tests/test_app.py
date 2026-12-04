@@ -1,47 +1,192 @@
 import io
+from pathlib import Path
+
 import pytest
-from app import app
+from PIL import Image
+
+from conftest import app_module
+from input_validation import FaceGuard, FORM_OVERHEAD_BYTES, MAX_FILE_BYTES
 
 
-@pytest.fixture
-def client():
-    app.config["TESTING"] = True
-    return app.test_client()
+@pytest.mark.parametrize("url", ["/", "/upload", "/health"])
+def test_pages_load(client, url):
+    assert client.get(url).status_code == 200
 
 
-def upload(client, data):
-    return client.post("/upload", data=data, content_type="multipart/form-data")
+@pytest.mark.parametrize("url,anchor", [("/about", "#about"), ("/how-it-works", "#how")])
+def test_existing_redirects(client, url, anchor):
+    response = client.get(url)
+    assert response.status_code == 302
+    assert response.location.endswith(anchor)
 
 
-def test_health(client):
-    assert client.get("/health").status_code == 200
+def test_no_file_stops_inference(client):
+    response = client.post("/upload", data={})
+    assert response.status_code == 400
+    assert b"Please choose an image first" in response.data
+    app_module.predict.assert_not_called()
 
 
-def test_home_page_loads(client):
-    assert client.get("/").status_code == 200
+@pytest.mark.parametrize("contents,name,message", [
+    (b"hello", "notes.txt", b"Please choose a JPG"),
+    (b"not really an image", "fake.jpg", b"not a valid image"),
+    (b"", "empty.png", b"file is empty"),
+])
+def test_bad_files_stop_inference(post_image, contents, name, message):
+    response = post_image(contents, name)
+    assert response.status_code == 400
+    assert message in response.data
+    app_module.face_guard.has_face.assert_not_called()
+    app_module.predict.assert_not_called()
 
 
-def test_upload_page_loads(client):
-    assert client.get("/upload").status_code == 200
+def test_mismatched_format(post_image, image_bytes):
+    response = post_image(image_bytes(), "renamed.jpg")
+    assert response.status_code == 400
+    assert b"format does not match" in response.data
+    app_module.predict.assert_not_called()
 
 
-def test_no_file_shows_error(client):
-    res = upload(client, {})
-    assert b"Please choose an image first" in res.data
+def test_gif_renamed_png(post_image, image_bytes):
+    assert post_image(image_bytes(format="GIF"), "renamed.png").status_code == 400
+    app_module.predict.assert_not_called()
 
 
-def test_wrong_extension_shows_error(client):
-    res = upload(client, {"leaf_image": (io.BytesIO(b"hello"), "notes.txt")})
-    assert b"Please choose a JPG" in res.data
+def test_truncated_jpeg_stops_inference(post_image, image_bytes):
+    assert post_image(image_bytes(format="JPEG")[:-100], "broken.jpg").status_code == 400
+    app_module.predict.assert_not_called()
 
 
-def test_fake_image_shows_error(client):
-    res = upload(client, {"leaf_image": (io.BytesIO(b"not really an image"), "fake.jpg")})
-    assert b"not a valid image" in res.data
+def test_multiple_files_stop_inference(client, image_bytes):
+    data = {"leaf_image": [(io.BytesIO(image_bytes()), "one.png"), (io.BytesIO(image_bytes()), "two.png")]}
+    assert client.post("/upload", data=data).status_code == 400
+    app_module.predict.assert_not_called()
 
 
-def test_real_leaf_gives_result(client):
-    with open("static/images/showcase-photo.jpg", "rb") as f:
-        res = upload(client, {"leaf_image": (f, "leaf.jpg")})
-    assert res.status_code == 200
-    assert b"Please choose" not in res.data
+@pytest.mark.parametrize("size", [(159, 256), (256, 159), (8193, 160), (4001, 4000)])
+def test_pixel_limits(post_image, image_bytes, size):
+    assert post_image(image_bytes(size=size)).status_code == 400
+    app_module.predict.assert_not_called()
+
+
+def test_exact_five_megabyte_file_can_pass(post_image, image_bytes):
+    contents = image_bytes()
+    # PNG permits trailing bytes; exercise file and multipart size boundaries.
+    contents += b"\0" * (MAX_FILE_BYTES - len(contents))
+    assert post_image(contents).status_code == 200
+    app_module.predict.assert_called_once()
+
+
+def test_file_above_five_megabytes_stops_inference(post_image):
+    assert post_image(b"a" * (MAX_FILE_BYTES + 1)).status_code == 400
+    app_module.predict.assert_not_called()
+
+
+def test_total_request_limit_has_error_page(post_image):
+    response = post_image(b"a" * (MAX_FILE_BYTES + FORM_OVERHEAD_BYTES + 1))
+    assert response.status_code == 413
+    assert b"upload is too large" in response.data
+    app_module.predict.assert_not_called()
+
+
+@pytest.mark.parametrize("crop,message", [
+    (None, b"Please select the crop"), ("", b"Please select the crop"),
+    ("Banana", b"Please select the crop"),
+    ("__unsupported__", b"crop is not supported"),
+    ("__unsure__", b"identify the crop"),
+])
+def test_scope_checks_run_on_server(post_image, crop, message):
+    response = post_image(crop=crop)
+    assert response.status_code == 400
+    assert message in response.data
+    app_module.predict.assert_not_called()
+
+
+def test_confirmation_required_on_server(post_image):
+    assert post_image(confirmed=False).status_code == 400
+    app_module.predict.assert_not_called()
+
+
+def test_detected_face_stops_before_save(post_image):
+    app_module.face_guard.has_face.return_value = True
+    response = post_image()
+    assert response.status_code == 400
+    assert b"appears to contain a face" in response.data
+    assert list(Path(app_module.app.config["UPLOAD_FOLDER"]).iterdir()) == []
+    app_module.predict.assert_not_called()
+
+
+def test_actual_face_with_green_background_is_blocked(post_image, monkeypatch):
+    monkeypatch.setattr(app_module, "face_guard", FaceGuard())
+    with Image.open(Path(__file__).parent / "fixtures" / "frontal_face.png") as face:
+        background = Image.new("RGB", (800, 600), (30, 160, 30))
+        background.paste(face.resize((400, 400)), (200, 100))
+    output = io.BytesIO()
+    background.save(output, format="PNG")
+    response = post_image(output.getvalue())
+    assert response.status_code == 400
+    assert b"appears to contain a face" in response.data
+    app_module.predict.assert_not_called()
+
+
+def test_face_checker_error_does_not_bypass_check(post_image):
+    app_module.face_guard.has_face.side_effect = RuntimeError("test failure")
+    assert post_image().status_code == 503
+    app_module.predict.assert_not_called()
+
+
+def test_valid_file_reaches_predictor(post_image):
+    response = post_image()
+    assert response.status_code == 200
+    assert b"Your result" in response.data
+    assert b"Crop: Tomato" in response.data
+    app_module.predict.assert_called_once()
+
+
+def test_no_green_colour_rejection(post_image, image_bytes):
+    # A routing test, not evidence that this uniform-colour fixture is a leaf.
+    assert post_image(image_bytes(colour=(100, 60, 30))).status_code == 200
+    app_module.predict.assert_called_once()
+
+
+@pytest.mark.parametrize("score", [0.95, 0.9872])
+def test_crop_mismatch_withholds_guidance_and_heatmap(post_image, score):
+    app_module.predict.return_value = ([("Apple___Apple_scab", score)], Image.new("RGB", (256, 256)))
+    response = post_image(crop="Cherry")
+    assert response.status_code == 200
+    assert b"The crop does not match" in response.data
+    assert b"You selected Cherry" in response.data
+    assert b"What to do" not in response.data
+    assert b"About this disease" not in response.data
+    files = list(Path(app_module.app.config["UPLOAD_FOLDER"]).glob("*"))
+    assert len(files) == 1
+    assert not files[0].name.endswith("_heatmap.jpg")
+
+
+@pytest.mark.parametrize("score,withheld", [(0.5999, True), (0.60, False)])
+def test_confidence_boundary_uses_full_score(post_image, score, withheld):
+    app_module.predict.return_value = ([("Tomato___Early_blight", score)], Image.new("RGB", (256, 256)))
+    response = post_image()
+    assert response.status_code == 200
+    assert (b"What to do" not in response.data) == withheld
+    assert len(list(Path(app_module.app.config["UPLOAD_FOLDER"]).glob("*_heatmap.jpg"))) == (0 if withheld else 1)
+
+
+def test_same_crop_high_score_retains_guidance_and_overlay(post_image):
+    app_module.predict.return_value = ([("Tomato___Early_blight", 0.90)], Image.new("RGB", (256, 256)))
+    response = post_image()
+    assert b"What to do" in response.data
+    assert b"A high score can be wrong" in response.data
+    assert len(list(Path(app_module.app.config["UPLOAD_FOLDER"]).glob("*_heatmap.jpg"))) == 1
+
+
+def test_prediction_error_cleans_saved_photo(post_image):
+    app_module.predict.side_effect = RuntimeError("test failure")
+    assert post_image().status_code == 503
+    assert list(Path(app_module.app.config["UPLOAD_FOLDER"]).iterdir()) == []
+
+
+def test_invalid_prediction_cleans_photo(post_image):
+    app_module.predict.return_value = ([("Unexpected___class", 0.99)], None)
+    assert post_image().status_code == 503
+    assert list(Path(app_module.app.config["UPLOAD_FOLDER"]).iterdir()) == []

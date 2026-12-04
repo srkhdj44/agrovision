@@ -16,7 +16,7 @@
 
     <div class="up-grid">
         <form method="post" enctype="multipart/form-data" id="upload-form" class="up-panel glass">
-            <input type="file" id="file-input" name="leaf_image" accept=".jpg,.jpeg,.png,image/jpeg,image/png" class="visually-hidden">
+            <input type="file" id="file-input" name="leaf_image" accept=".jpg,.jpeg,.png,image/jpeg,image/png" class="visually-hidden" required aria-describedby="error-message file-help">
 
             <label for="file-input" class="drop" id="drop-zone">
                 <span class="drop-state" id="drop-empty">
@@ -35,14 +35,32 @@
                 </span>
             </label>
 
+            <div class="crop-field">
+                <label for="crop-select">Which crop is this?</label>
+                <select id="crop-select" name="crop" required aria-describedby="crop-help">
+                    <option value="">Choose a crop</option>
+                    {% for crop in supported_crops %}
+                    <option value="{{ crop }}" {% if selected_crop == crop %}selected{% endif %}>{{ crop }}</option>
+                    {% endfor %}
+                    <option value="__unsupported__" {% if selected_crop == "__unsupported__" %}selected{% endif %}>Other crop (not supported)</option>
+                    <option value="__unsure__" {% if selected_crop == "__unsure__" %}selected{% endif %}>I do not know the crop</option>
+                </select>
+                <small id="crop-help">Choose the plant this leaf came from. AgroVision cannot reliably identify unsupported crops from a photo.</small>
+            </div>
+            <label class="leaf-confirm" for="leaf-only">
+                <input type="checkbox" id="leaf-only" name="leaf_only" value="yes" required {% if leaf_only %}checked{% endif %}>
+                <span>I confirm that this photo shows one leaf close up, without people or unrelated objects.</span>
+            </label>
+
             <p id="error-message" class="error-message" role="alert">{{ error or "" }}</p>
 
             <div class="up-foot">
-                <small>JPG, JPEG or PNG &middot; up to 5MB</small>
-                <button type="submit" class="btn btn-lime" id="predict-btn" disabled>Check this leaf</button>
+                <small id="file-help">JPG, JPEG or PNG &middot; up to 5MB<br>160 pixels minimum on each side &middot; up to 16 megapixels</small>
+                <button type="submit" class="btn btn-lime" id="predict-btn">Check this leaf</button>
             </div>
 
-            <p class="privacy"><svg width="16" height="16" aria-hidden="true"><use href="#i-lock"/></svg> Your photo is only used for this prediction. It is not shared or used to train the model.</p>
+            <p class="privacy"><svg width="16" height="16" aria-hidden="true"><use href="#i-lock"/></svg> Your photo is saved on the server to display your result. It is not used to train the model.</p>
+            <noscript><p class="privacy">Choose a crop and confirm the photo requirements before submitting. File checks also run on the server.</p></noscript>
         </form>
 
         <aside class="up-panel glass">
@@ -62,5 +80,6 @@
 {% endblock %}
 
 {% block scripts %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/validation.css') }}">
 <script src="{{ url_for('static', filename='js/upload.js') }}"></script>
 {% endblock %}

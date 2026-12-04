@@ -19,16 +19,16 @@
     </div>
 
     <div class="res-grid">
-        <!-- Left: photo, plus the heatmap when the result is reliable -->
+        <!-- Withhold the heatmap when the crop mismatches or the model score is low. -->
         <div class="res-visual glass">
-            {% if low_confidence %}
+            {% if withhold_guidance %}
                 <div class="res-pair single">
                     <figure>
                         <img src="{{ url_for('static', filename='uploads/' + image_file) }}" alt="Your uploaded photo">
                         <figcaption>Your photo</figcaption>
                     </figure>
                 </div>
-                <p class="caption">No heatmap is shown, because the prediction is not reliable enough to explain.</p>
+                <p class="caption">No heatmap or disease guidance is shown for this result.</p>
             {% else %}
                 <div class="res-pair">
                     <figure>
@@ -52,10 +52,15 @@
         <div class="res-card glass">
             <div class="res-top">
                 <div>
-                    {% if low_confidence %}
+                    {% if withhold_guidance %}
                         <span class="pill pill-uncertain"><svg width="13" height="13" aria-hidden="true"><use href="#i-info"/></svg> Uncertain</span>
+                        {% if crop_mismatch %}
+                        <h2>The crop does not match</h2>
+                        <small>You selected {{ selected_crop }}. The model's closest match belongs to {{ predicted_crop }}.</small>
+                        {% else %}
                         <h2>We're not sure about this photo</h2>
-                        <small>The confidence is too low, so the answer may be wrong.</small>
+                        <small>The model score is below the app's caution threshold.</small>
+                        {% endif %}
                     {% elif is_healthy %}
                         <span class="pill pill-healthy"><svg width="13" height="13" aria-hidden="true"><use href="#i-check"/></svg> Likely healthy</span>
                         <h2>{{ name }}</h2>
@@ -66,14 +71,14 @@
                         {% if info %}<small>Crop: {{ info.crop }}</small>{% endif %}
                     {% endif %}
                 </div>
-                <div class="ring {{ 'amber' if low_confidence }}" id="res-ring" data-value="{{ pct }}" style="--p: {{ pct }}">
+                <div class="ring {{ 'amber' if withhold_guidance }}" id="res-ring" data-value="{{ pct }}" style="--p: {{ pct }}">
                     <span id="res-num">{{ pct }}%</span>
                 </div>
             </div>
 
-            {% if low_confidence %}
+            {% if withhold_guidance %}
                 <div class="matches amber-bars">
-                    <h3>Closest matches <span>(not reliable)</span></h3>
+                    <h3>Model matches <span>(unconfirmed)</span></h3>
                     <div class="bar-row"><span>{{ name }}</span><b>{{ pct }}%</b><div class="bar"><i style="--w: {{ pct }}%"></i></div></div>
                     {% for other in others %}
                     <div class="bar-row"><span>{{ other.name }}</span><b>{{ other.pct }}%</b><div class="bar"><i style="--w: {{ other.pct }}%"></i></div></div>
@@ -88,19 +93,24 @@
                 </div>
             {% endif %}
 
-            {% if not low_confidence %}
-            <p class="res-note"><svg width="18" height="18" aria-hidden="true"><use href="#i-info"/></svg> AI-based prediction only. Please confirm with an agricultural expert.</p>
+            <p class="res-note"><svg width="18" height="18" aria-hidden="true"><use href="#i-info"/></svg> Model score: {{ (confidence * 100) | round(2) }}%. This compares the 38 known classes. A high score can be wrong and does not confirm that the crop is supported.</p>
+            {% if not withhold_guidance %}
+            <p class="res-note">You selected {{ selected_crop }}. AI-based prediction only. Please confirm with an agricultural expert.</p>
             {% endif %}
         </div>
     </div>
 
     <!-- Below: information, or why the result is uncertain -->
     <div class="info-grid">
-        {% if low_confidence %}
+        {% if withhold_guidance %}
             <div class="light-card">
                 <h3><span class="ic amber"><svg width="20" height="20" aria-hidden="true"><use href="#i-info"/></svg></span>Why am I seeing this?</h3>
-                <p>The model's confidence was too low to give a reliable result. This can happen when the photo is unclear, shows more than one leaf, has a busy background, or shows a crop the model doesn't know.</p>
-                <p>AgroVision doesn't show disease guidance for uncertain results, so you aren't given advice for the wrong disease.</p>
+                {% if crop_mismatch %}
+                <p>Your selected crop and the model's top prediction disagree. The model may be wrong, or the crop selection may be incorrect. Check the plant's identity before trying another clear leaf photo.</p>
+                {% else %}
+                <p>The model score is low. An unclear photo, a busy background or unfamiliar appearance can affect the prediction. This score cannot determine whether a crop is supported.</p>
+                {% endif %}
+                <p>AgroVision withholds disease guidance for this result. Do not change the crop selection simply to match the prediction.</p>
             </div>
             <div class="light-card">
                 {% include "_photo_tips.html" %}
@@ -133,7 +143,7 @@
     </div>
 
     <div class="center">
-        <a href="{{ url_for('upload') }}" class="btn btn-lime">{{ 'Try another photo' if low_confidence else 'Check another leaf' }}</a>
+        <a href="{{ url_for('upload') }}" class="btn btn-lime">{{ 'Try another photo' if withhold_guidance else 'Check another leaf' }}</a>
     </div>
 </div>
 {% endblock %}

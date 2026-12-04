@@ -1,0 +1,7 @@
+.crop-field { display: grid; gap: 8px; margin-top: 20px; }
+.crop-field label { font-weight: 700; }
+.crop-field select { width: 100%; padding: 12px; border: 1px solid rgba(255,255,255,.35); border-radius: 10px; color: #fff; background: #17382d; font: inherit; }
+.crop-field select:focus-visible, .leaf-confirm input:focus-visible { outline: 3px solid #d7f792; outline-offset: 3px; }
+.crop-field small { color: var(--on-dark-muted); font-size: .85rem; }
+.leaf-confirm { display: flex; align-items: flex-start; gap: 10px; margin-top: 18px; font-size: .9rem; cursor: pointer; }
+.leaf-confirm input { flex-shrink: 0; width: 18px; height: 18px; margin-top: 3px; accent-color: #d7f792; }
