@@ -190,3 +190,4 @@ data/raw/
 # User uploads
 static/uploads/
 Claude outputs/
+retest/

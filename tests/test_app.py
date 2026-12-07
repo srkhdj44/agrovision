@@ -89,17 +89,33 @@ def test_total_request_limit_has_error_page(post_image):
     app_module.predict.assert_not_called()
 
 
-@pytest.mark.parametrize("crop,message", [
-    (None, b"Please select the crop"), ("", b"Please select the crop"),
-    ("Banana", b"Please select the crop"),
-    ("__unsupported__", b"crop is not supported"),
-    ("__unsure__", b"identify the crop"),
-])
-def test_scope_checks_run_on_server(post_image, crop, message):
+@pytest.mark.parametrize("crop", ["Banana", "__unsupported__", "__unsure__"])
+def test_unknown_crop_value_rejected_on_server(post_image, crop):
     response = post_image(crop=crop)
     assert response.status_code == 400
-    assert message in response.data
+    assert b"Please select the crop" in response.data
     app_module.predict.assert_not_called()
+
+
+@pytest.mark.parametrize("crop", [None, ""])
+def test_skipped_crop_shows_heatmap_only(post_image, crop):
+    app_module.predict.return_value = ([("Peach___Bacterial_spot", 0.99)], Image.new("RGB", (256, 256)))
+    response = post_image(crop=crop)
+    assert response.status_code == 200
+    assert b"Possible match" in response.data
+    assert b"Unconfirmed" in response.data
+    assert b"What to do" not in response.data
+    assert b"About this disease" not in response.data
+    assert len(list(Path(app_module.app.config["UPLOAD_FOLDER"]).glob("*_heatmap.jpg"))) == 1
+
+
+def test_skipped_crop_low_score_shows_no_heatmap(post_image):
+    app_module.predict.return_value = ([("Tomato___Early_blight", 0.55)], Image.new("RGB", (256, 256)))
+    response = post_image(crop="")
+    assert response.status_code == 200
+    assert b"not sure about this photo" in response.data
+    assert b"Possible match" not in response.data
+    assert len(list(Path(app_module.app.config["UPLOAD_FOLDER"]).glob("*_heatmap.jpg"))) == 0
 
 
 def test_confirmation_required_on_server(post_image):

@@ -21,17 +21,12 @@ let submitting = false;
 let fileError = ""; // keeps a file problem visible when the crop changes
 
 function scopeError() {
-    if (cropSelect.value === "__unsupported__") {
-        return "This crop is not supported. Please choose a leaf from the supported crops.";
-    }
-    if (cropSelect.value === "__unsure__") {
-        return "Please identify the crop before using AgroVision.";
-    }
+    // The crop is optional and every remaining option is a supported crop.
     return "";
 }
 
 function updateButton() {
-    predictBtn.disabled = submitting || !validatedFile || !cropSelect.value
+    predictBtn.disabled = submitting || !validatedFile
         || Boolean(scopeError()) || !leafOnly.checked;
 }
 
@@ -136,10 +131,10 @@ leafOnly.addEventListener("change", updateButton);
 
 uploadForm.addEventListener("submit", function (event) {
     if (submitting || !validatedFile || fileInput.files[0] !== validatedFile
-            || !cropSelect.value || scopeError() || !leafOnly.checked) {
+            || scopeError() || !leafOnly.checked) {
         event.preventDefault();
         errorMessage.textContent = scopeError()
-            || "Choose a valid image and crop, then confirm the photo requirements.";
+            || "Choose a valid image, then confirm the photo requirements.";
         updateButton();
         return;
     }

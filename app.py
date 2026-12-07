@@ -86,12 +86,9 @@ def upload():
     except UploadValidationError as exc:
         return reject(str(exc))
 
-    # 2. User-declared scope. This does not inspect or identify the crop.
-    if selected_crop == "__unsupported__":
-        return reject("This crop is not supported. Please choose a leaf from the supported crops.")
-    if selected_crop == "__unsure__":
-        return reject("Please identify the crop before using AgroVision. Ask someone familiar with the plant.")
-    if selected_crop not in SUPPORTED_CROPS:
+    # 2. User-declared crop (optional). An empty value means the user skipped it.
+    no_crop = selected_crop == ""
+    if not no_crop and selected_crop not in SUPPORTED_CROPS:
         return reject("Please select the crop shown in your photo.")
     if not leaf_only:
         return reject("Please confirm that the photo shows one leaf close up, without people or unrelated objects.")
@@ -118,9 +115,12 @@ def upload():
             raise RuntimeError("Unexpected prediction output.")
 
         predicted_crop = CLASS_CROPS[class_name]
-        crop_mismatch = predicted_crop != selected_crop
+        crop_mismatch = (not no_crop) and predicted_crop != selected_crop
         low_confidence = confidence < CONFIDENCE_THRESHOLD
-        withhold_guidance = crop_mismatch or low_confidence
+        withhold_guidance = no_crop or crop_mismatch or low_confidence
+        # Skipped crop with a score above the threshold: heatmap only,
+        # no disease information or treatment steps.
+        show_heatmap_only = no_crop and not low_confidence
         info = DISEASES.get(class_name)
 
         # Do not filter or renormalise the 38 model outputs to the selected crop.
@@ -134,7 +134,7 @@ def upload():
                 })
 
         heatmap_file = None
-        if overlay is not None and not withhold_guidance:
+        if overlay is not None and (not withhold_guidance or show_heatmap_only):
             heatmap_file = saved_name.replace(".jpg", "_heatmap.jpg")
             heatmap_path = Path(app.config["UPLOAD_FOLDER"]) / heatmap_file
             overlay.save(heatmap_path, quality=90)
@@ -148,6 +148,8 @@ def upload():
             others=others,
             low_confidence=low_confidence,
             crop_mismatch=crop_mismatch,
+            no_crop=no_crop,
+            show_heatmap_only=show_heatmap_only,
             withhold_guidance=withhold_guidance,
             selected_crop=selected_crop,
             predicted_crop=predicted_crop,

@@ -36,16 +36,14 @@
             </label>
 
             <div class="crop-field">
-                <label for="crop-select">Which crop is this?</label>
-                <select id="crop-select" name="crop" required aria-describedby="crop-help">
-                    <option value="">Choose a crop</option>
+                <label for="crop-select">Which crop is this? <span class="optional">(optional)</span></label>
+                <select id="crop-select" name="crop" aria-describedby="crop-help">
+                    <option value="">Not sure (show possible matches only)</option>                    
                     {% for crop in supported_crops %}
                     <option value="{{ crop }}" {% if selected_crop == crop %}selected{% endif %}>{{ crop }}</option>
                     {% endfor %}
-                    <option value="__unsupported__" {% if selected_crop == "__unsupported__" %}selected{% endif %}>Other crop (not supported)</option>
-                    <option value="__unsure__" {% if selected_crop == "__unsure__" %}selected{% endif %}>I do not know the crop</option>
                 </select>
-                <small id="crop-help">Choose the plant this leaf came from. AgroVision cannot reliably identify unsupported crops from a photo.</small>
+                <small id="crop-help">Choose the crop to get disease information and guidance. If you leave it, you will only see possible matches.</small>
             </div>
             <label class="leaf-confirm" for="leaf-only">
                 <input type="checkbox" id="leaf-only" name="leaf_only" value="yes" required {% if leaf_only %}checked{% endif %}>

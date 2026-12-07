@@ -21,8 +21,8 @@
     <div class="res-grid">
         <!-- Withhold the heatmap when the crop mismatches or the model score is low. -->
         <div class="res-visual glass">
-            {% if withhold_guidance %}
-                <div class="res-pair single">
+            {% if withhold_guidance and not show_heatmap_only %}                
+            <div class="res-pair single">
                     <figure>
                         <img src="{{ url_for('static', filename='uploads/' + image_file) }}" alt="Your uploaded photo">
                         <figcaption>Your photo</figcaption>
@@ -44,7 +44,11 @@
                         <figcaption>Model focus</figcaption>
                     </figure>
                 </div>
+                {% if show_heatmap_only %}
+                <p class="caption">Red and yellow show roughly where the model looked for this possible match. The heatmap cannot tell you whether the match is correct.</p>
+                {% else %}
                 <p class="caption">Red and yellow show roughly where the model looked. This is an approximate guide, not an outline of the disease.</p>
+                {% endif %}
             {% endif %}
         </div>
 
@@ -53,8 +57,12 @@
             <div class="res-top">
                 <div>
                     {% if withhold_guidance %}
-                        <span class="pill pill-uncertain"><svg width="13" height="13" aria-hidden="true"><use href="#i-info"/></svg> Uncertain</span>
-                        {% if crop_mismatch %}
+                        <span class="pill pill-uncertain"><svg width="13" height="13" aria-hidden="true"><use href="#i-info"/></svg> {{ 'Unconfirmed' if show_heatmap_only else 'Uncertain' }}</span>
+                        {% if show_heatmap_only %}
+                        <h2>Possible match: {{ name }}</h2>
+                        <p class="score-line">Model score: {{ (confidence * 100) | round(2) }}%</p>
+                        <small>You did not choose a crop, so AgroVision cannot check this result. If your plant is not in the supported crops list, this result does not apply.</small>
+                        {% elif crop_mismatch %}
                         <h2>The crop does not match</h2>
                         <small>You selected {{ selected_crop }}. The model's closest match belongs to {{ predicted_crop }}.</small>
                         {% else %}
@@ -71,12 +79,15 @@
                         {% if info %}<small>Crop: {{ info.crop }}</small>{% endif %}
                     {% endif %}
                 </div>
+                {% if not show_heatmap_only %}
                 <div class="ring {{ 'amber' if withhold_guidance }}" id="res-ring" data-value="{{ pct }}" style="--p: {{ pct }}">
                     <span id="res-num">{{ pct }}%</span>
                 </div>
+                {% endif %}
             </div>
 
-            {% if withhold_guidance %}
+            {% if show_heatmap_only %}
+            {% elif withhold_guidance %}
                 <div class="matches amber-bars">
                     <h3>Model matches <span>(unconfirmed)</span></h3>
                     <div class="bar-row"><span>{{ name }}</span><b>{{ pct }}%</b><div class="bar"><i style="--w: {{ pct }}%"></i></div></div>
@@ -93,7 +104,7 @@
                 </div>
             {% endif %}
 
-            <p class="res-note"><svg width="18" height="18" aria-hidden="true"><use href="#i-info"/></svg> Model score: {{ (confidence * 100) | round(2) }}%. This compares the 38 known classes. A high score can be wrong and does not confirm that the crop is supported.</p>
+            <p class="res-note"><svg width="18" height="18" aria-hidden="true"><use href="#i-info"/></svg> {% if show_heatmap_only %}The model score{% else %}Model score: {{ (confidence * 100) | round(2) }}%. This{% endif %} compares the 38 known classes. A high score can be wrong and does not confirm that the crop is supported.</p>
             {% if not withhold_guidance %}
             <p class="res-note">You selected {{ selected_crop }}. AI-based prediction only. Please confirm with an agricultural expert.</p>
             {% endif %}
@@ -102,15 +113,35 @@
 
     <!-- Below: information, or why the result is uncertain -->
     <div class="info-grid">
-        {% if withhold_guidance %}
+        {% if show_heatmap_only %}
+            <div class="light-card">
+                <h3><span class="ic amber"><svg width="20" height="20" aria-hidden="true"><use href="#i-book"/></svg></span>If this match is correct</h3>
+                {% if info %}
+                    <p>{{ info.description }}</p>
+                    {% if info.symptoms %}<p><b>Symptoms:</b> {{ info.symptoms }}</p>{% endif %}
+                    {% if info.cause %}<p><b>Caused by:</b> {{ info.cause }}</p>{% endif %}
+                {% endif %}
+                <p>Compare these symptoms with your leaf. They describe the model's guess, not a confirmed diagnosis.</p>
+            </div>
+            <div class="light-card">
+                <h3><span class="ic amber"><svg width="20" height="20" aria-hidden="true"><use href="#i-info"/></svg></span>Why are there no treatment steps?</h3>
+                <p>You did not choose a crop. The model always picks one of its 38 known classes, even for leaves it does not know, so this match may be for the wrong plant.</p>
+                <p>To see what to do, check which crop this is, then try again and choose it. AgroVision shows treatment steps only when your crop matches the prediction.</p>
+            </div>
+        {% elif withhold_guidance %}
             <div class="light-card">
                 <h3><span class="ic amber"><svg width="20" height="20" aria-hidden="true"><use href="#i-info"/></svg></span>Why am I seeing this?</h3>
-                {% if crop_mismatch %}
+                {% if show_heatmap_only %}
+                <p>You did not choose a crop. The model always picks one of its 38 known classes, even for leaves it does not know, so this match may be for the wrong plant.</p>
+                <p>To see disease information and treatment steps, check which crop this is, then try again and choose it.</p>
+                {% elif crop_mismatch %}
                 <p>Your selected crop and the model's top prediction disagree. The model may be wrong, or the crop selection may be incorrect. Check the plant's identity before trying another clear leaf photo.</p>
                 {% else %}
                 <p>The model score is low. An unclear photo, a busy background or unfamiliar appearance can affect the prediction. This score cannot determine whether a crop is supported.</p>
                 {% endif %}
+                {% if not no_crop %}
                 <p>AgroVision withholds disease guidance for this result. Do not change the crop selection simply to match the prediction.</p>
+                {% endif %}
             </div>
             <div class="light-card">
                 {% include "_photo_tips.html" %}
@@ -143,7 +174,7 @@
     </div>
 
     <div class="center">
-        <a href="{{ url_for('upload') }}" class="btn btn-lime">{{ 'Try another photo' if withhold_guidance else 'Check another leaf' }}</a>
+        <a href="{{ url_for('upload') }}" class="btn btn-lime">{{ 'Choose the crop and try again' if no_crop else ('Try another photo' if withhold_guidance else 'Check another leaf') }}</a>
     </div>
 </div>
 {% endblock %}
