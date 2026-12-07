@@ -139,7 +139,14 @@ def test_leaf_checker_error_does_not_bypass_check(post_image):
     assert b"temporarily unavailable" in response.data
     app_module.predict.assert_not_called()
 
-def test_detected_face_stops_before_save(post_image):
+def test_face_check_is_off_by_default(post_image):
+    app_module.face_guard.has_face.return_value = True
+    assert post_image().status_code == 200
+    app_module.face_guard.has_face.assert_not_called()
+
+
+def test_detected_face_stops_before_save(post_image, monkeypatch):
+    monkeypatch.setattr(app_module, "FACE_CHECK_ENABLED", True)
     app_module.face_guard.has_face.return_value = True
     response = post_image()
     assert response.status_code == 400
@@ -149,6 +156,7 @@ def test_detected_face_stops_before_save(post_image):
 
 
 def test_actual_face_with_green_background_is_blocked(post_image, monkeypatch):
+    monkeypatch.setattr(app_module, "FACE_CHECK_ENABLED", True)
     monkeypatch.setattr(app_module, "face_guard", FaceGuard())
     with Image.open(Path(__file__).parent / "fixtures" / "frontal_face.png") as face:
         background = Image.new("RGB", (800, 600), (30, 160, 30))
@@ -161,7 +169,8 @@ def test_actual_face_with_green_background_is_blocked(post_image, monkeypatch):
     app_module.predict.assert_not_called()
 
 
-def test_face_checker_error_does_not_bypass_check(post_image):
+def test_face_checker_error_does_not_bypass_check(post_image, monkeypatch):
+    monkeypatch.setattr(app_module, "FACE_CHECK_ENABLED", True)
     app_module.face_guard.has_face.side_effect = RuntimeError("test failure")
     assert post_image().status_code == 503
     app_module.predict.assert_not_called()

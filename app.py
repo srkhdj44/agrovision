@@ -21,6 +21,10 @@ app.config["MAX_CONTENT_LENGTH"] = MAX_FILE_BYTES + FORM_OVERHEAD_BYTES
 
 # Retain the existing score-based caution rule. This is not an OOD detector.
 CONFIDENCE_THRESHOLD = 0.60
+# Face check switched off (8 Dec): the leaf checker rejected every photo of people tested,
+# while the face check missed people in greenery and wrongly rejected real potato leaves.
+# Set to True to switch it back on.
+FACE_CHECK_ENABLED = False
 BASE_DIR = Path(__file__).resolve().parent
 UPLOAD_FOLDER = BASE_DIR / "static" / "uploads"
 UPLOAD_FOLDER.mkdir(parents=True, exist_ok=True)
@@ -88,7 +92,7 @@ def upload():
     except UploadValidationError as exc:
         return reject(str(exc))
 
-            # Leaf check on a 160 x 160 copy. The original photo is kept for the disease model.
+    # Leaf check on a 160 x 160 copy. The original photo is kept for the disease model.
     try:
         if not leaf_checker.is_leaf(image):
             return reject("We couldn't clearly identify a leaf in this photo. Please upload a closer photo with the leaf as the main subject.")
@@ -105,7 +109,7 @@ def upload():
 
     # 3. Limited content guard. No face detected does not mean a valid leaf.
     try:
-        if face_guard.has_face(image):
+        if FACE_CHECK_ENABLED and face_guard.has_face(image):            
             return reject("This photo appears to contain a face. Please upload a close-up of the leaf without people.")
     except Exception:
         app.logger.exception("Photo content check failed")
