@@ -122,6 +122,22 @@ def test_confirmation_required_on_server(post_image):
     assert post_image(confirmed=False).status_code == 400
     app_module.predict.assert_not_called()
 
+def test_no_leaf_stops_before_crop_check_and_save(post_image):
+    app_module.leaf_checker.is_leaf.return_value = False
+    response = post_image(crop="")
+    assert response.status_code == 400
+    assert b"identify a leaf" in response.data
+    assert list(Path(app_module.app.config["UPLOAD_FOLDER"]).iterdir()) == []
+    app_module.face_guard.has_face.assert_not_called()
+    app_module.predict.assert_not_called()
+
+
+def test_leaf_checker_error_does_not_bypass_check(post_image):
+    app_module.leaf_checker.is_leaf.side_effect = RuntimeError("model failed")
+    response = post_image()
+    assert response.status_code == 503
+    assert b"temporarily unavailable" in response.data
+    app_module.predict.assert_not_called()
 
 def test_detected_face_stops_before_save(post_image):
     app_module.face_guard.has_face.return_value = True

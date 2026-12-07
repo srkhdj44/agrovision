@@ -7,6 +7,7 @@ from flask import Flask, redirect, render_template, request, url_for
 
 from input_validation import (
     FaceGuard,
+    LeafChecker,
     FORM_OVERHEAD_BYTES,
     MAX_FILE_BYTES,
     UploadValidationError,
@@ -35,6 +36,7 @@ CLASS_CROPS = {name: DISEASES[name]["crop"] for name in CLASS_MAPPING}
 SUPPORTED_CROPS = sorted(set(CLASS_CROPS.values()))
 app.jinja_env.globals["supported_crops"] = SUPPORTED_CROPS
 face_guard = FaceGuard()
+leaf_checker = LeafChecker()
 
 
 def upload_error(message, status=400, selected_crop="", leaf_only=False):
@@ -85,6 +87,14 @@ def upload():
         image = decode_upload(files[0] if files else None)
     except UploadValidationError as exc:
         return reject(str(exc))
+
+            # Leaf check on a 160 x 160 copy. The original photo is kept for the disease model.
+    try:
+        if not leaf_checker.is_leaf(image):
+            return reject("We couldn't clearly identify a leaf in this photo. Please upload a closer photo with the leaf as the main subject.")
+    except Exception:
+        app.logger.exception("Leaf check failed")
+        return reject("Photo checking is temporarily unavailable. Please try again later.", 503)
 
     # 2. User-declared crop (optional). An empty value means the user skipped it.
     no_crop = selected_crop == ""

@@ -131,10 +131,7 @@
         {% elif withhold_guidance %}
             <div class="light-card">
                 <h3><span class="ic amber"><svg width="20" height="20" aria-hidden="true"><use href="#i-info"/></svg></span>Why am I seeing this?</h3>
-                {% if show_heatmap_only %}
-                <p>You did not choose a crop. The model always picks one of its 38 known classes, even for leaves it does not know, so this match may be for the wrong plant.</p>
-                <p>To see disease information and treatment steps, check which crop this is, then try again and choose it.</p>
-                {% elif crop_mismatch %}
+                {% if crop_mismatch %}
                 <p>Your selected crop and the model's top prediction disagree. The model may be wrong, or the crop selection may be incorrect. Check the plant's identity before trying another clear leaf photo.</p>
                 {% else %}
                 <p>The model score is low. An unclear photo, a busy background or unfamiliar appearance can affect the prediction. This score cannot determine whether a crop is supported.</p>

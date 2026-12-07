@@ -191,3 +191,4 @@ data/raw/
 static/uploads/
 Claude outputs/
 retest/
+!model/leaf_checker_pilot.keras

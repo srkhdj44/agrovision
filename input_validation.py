@@ -103,3 +103,44 @@ class FaceGuard:
                 grey, scaleFactor=1.1, minNeighbors=6, minSize=(30, 30)
             )
         return len(faces) > 0
+
+
+LEAF_MODEL_PATH = Path(__file__).resolve().parent / "model" / "leaf_checker_pilot.keras"
+LEAF_THRESHOLD = 0.50
+LEAF_INPUT_SIZE = (160, 160)
+
+
+class LeafChecker:
+    """Pilot leaf / no-clear-leaf model from Afiqah's leaf_input_validation notebook.
+
+    A pass means the photo appears to show a leaf. It does not mean the crop is supported.
+    """
+
+    def __init__(self, model_path=LEAF_MODEL_PATH):
+        import keras  # imported here so the file checks can run without TensorFlow
+
+        trained = keras.models.load_model(model_path, compile=False)
+        # Rebuild without the RandomFlip training layer. In the app's Keras version
+        # it still flips photos at prediction time, so the same photo scored differently.
+        inputs = keras.Input(shape=(*LEAF_INPUT_SIZE, 3), dtype="uint8")
+        x = trained.get_layer("rescaling")(inputs)
+        x = trained.get_layer("mobilenetv2_0.35_160")(x, training=False)
+        outputs = trained.get_layer("clear_leaf_score")(x)
+        self.model = keras.Model(inputs, outputs)
+
+    @staticmethod
+    def prepare(image):
+        """Same preparation as in Colab: RGB, fit inside 160 x 160, grey padding, 0-255."""
+        padded = ImageOps.pad(
+            image.convert("RGB"),
+            LEAF_INPUT_SIZE,
+            method=Image.Resampling.BILINEAR,
+            color=(128, 128, 128),
+        )
+        return np.asarray(padded, dtype=np.uint8)[np.newaxis, ...]
+
+    def score(self, image):
+        return float(self.model(self.prepare(image), training=False).numpy()[0, 0])
+
+    def is_leaf(self, image):
+        return self.score(image) > LEAF_THRESHOLD

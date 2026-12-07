@@ -43,6 +43,7 @@ def client(tmp_path, monkeypatch):
     monkeypatch.setitem(app_module.app.config, "TESTING", True)
     monkeypatch.setitem(app_module.app.config, "UPLOAD_FOLDER", str(tmp_path))
     monkeypatch.setattr(app_module, "face_guard", types.SimpleNamespace(has_face=Mock(return_value=False)))
+    monkeypatch.setattr(app_module, "leaf_checker", types.SimpleNamespace(is_leaf=Mock(return_value=True)))
     monkeypatch.setattr(app_module, "predict", Mock(return_value=(
         [("Tomato___healthy", 0.95), ("Tomato___Early_blight", 0.03), ("Apple___healthy", 0.02)], None
     )))
