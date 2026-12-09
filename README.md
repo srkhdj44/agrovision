@@ -82,5 +82,4 @@ Python, Flask, Jinja2, HTML, CSS, JavaScript, TensorFlow and Keras (EfficientNet
 
 - **Afiqah Najla:** model development, evaluation, Grad-CAM, input validation and leaf checker
 - **Sara Khadeja:** web application, user interface, deployment and system testing
-
-Supervisor: Asst. Prof. Dr. Raini binti Hassan          
+         
