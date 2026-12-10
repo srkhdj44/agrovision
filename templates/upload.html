@@ -22,7 +22,7 @@
                 <span class="drop-state" id="drop-empty">
                     <span class="bubble"><svg width="32" height="32" aria-hidden="true"><use href="#i-upload"/></svg></span>
                     <strong>Drag and drop a photo here</strong>
-                    <small>or <span class="link">choose a photo</span> &middot; you can also take one with your phone camera</small>
+                    <small>or <span class="link">choose a photo</span> &middot; or use your camera</small>
                 </span>
 
                 <span class="drop-state" id="drop-selected" hidden>
@@ -38,26 +38,26 @@
             <div class="crop-field">
                 <label for="crop-select">Which crop is this? <span class="optional">(optional)</span></label>
                 <select id="crop-select" name="crop" aria-describedby="crop-help">
-                    <option value="">Not sure (show possible matches only)</option>                    
+                    <option value="">Not sure</option>                    
                     {% for crop in supported_crops %}
                     <option value="{{ crop }}" {% if selected_crop == crop %}selected{% endif %}>{{ crop }}</option>
                     {% endfor %}
                 </select>
-                <small id="crop-help">Choose the crop to get disease information and guidance. If you leave it, you will only see possible matches.</small>
+                <small id="crop-help">Pick the crop to see disease details and what to do.</small>
             </div>
             <label class="leaf-confirm" for="leaf-only">
                 <input type="checkbox" id="leaf-only" name="leaf_only" value="yes" required {% if leaf_only %}checked{% endif %}>
-                <span>I confirm that this photo shows one leaf close up, without people or unrelated objects.</span>
+                <span>This photo shows one leaf close up, with no people or other objects.</span>
             </label>
 
             <p id="error-message" class="error-message" role="alert">{{ error or "" }}</p>
 
             <div class="up-foot">
-                <small id="file-help">JPG, JPEG or PNG &middot; up to 5MB<br>160 pixels minimum on each side &middot; up to 16 megapixels</small>
+                <small id="file-help">JPG or PNG &middot; up to 5 MB &middot; at least 160 px</small>
                 <button type="submit" class="btn btn-lime" id="predict-btn">Check this leaf</button>
             </div>
 
-            <p class="privacy"><svg width="16" height="16" aria-hidden="true"><use href="#i-lock"/></svg> Your photo is saved on the server to display your result. It is not used to train the model.</p>
+            <p class="privacy"><svg width="16" height="16" aria-hidden="true"><use href="#i-lock"/></svg> Your photo is only stored to show your result, never to train the model.</p>
             <noscript><p class="privacy">Choose a crop and confirm the photo requirements before submitting. File checks also run on the server.</p></noscript>
         </form>
 
